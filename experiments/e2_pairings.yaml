@@ -1,0 +1,15 @@
+# E2: every algorithm pairing at equal RTT, across buffer sizes (shallow -> deep).
+# Buffer is in true BDPs of the 50 ms path (1 BDP = 417 pkts @ 100 Mbps).
+# Flows start together (stagger 0): see e0_sanity.yaml for why.
+# 180 s runs, 60 s warm-up: in the pilot, deep-buffer CUBIC took ~40-100 s to converge.
+experiment: e2_pairings
+reps: 3
+defaults: {bw_mbps: 100, ref_rtt_ms: 50, duration_s: 180, warmup_s: 60, stagger_s: 0}
+blocks:
+  - name: "{pair[0]}-vs-{pair[1]}-buf{buffer_bdp}"
+    grid:
+      pair: [[reno, reno], [cubic, cubic], [bbr, bbr], [reno, cubic], [reno, bbr], [cubic, bbr]]
+      buffer_bdp: [0.25, 1, 4, 8]
+    flows:
+      - {cc: "{pair[0]}", rtt_ms: 50}
+      - {cc: "{pair[1]}", rtt_ms: 50}

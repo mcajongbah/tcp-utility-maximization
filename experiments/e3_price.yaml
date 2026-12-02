@@ -1,0 +1,16 @@
+# E3: price response. More flows / smaller buffers -> higher loss rate p. Fitting
+# log x = c - (1/alpha) log p (per algorithm) gives alpha directly.
+# Buffer is in true BDPs of the 50 ms path (1 BDP = 417 pkts @ 100 Mbps).
+# Flows start together (stagger 0): see e0_sanity.yaml for why.
+# 180 s runs, 60 s warm-up: in the pilot, deep-buffer CUBIC took ~40-100 s to converge.
+experiment: e3_price
+reps: 3
+defaults: {bw_mbps: 100, ref_rtt_ms: 50, duration_s: 180, warmup_s: 60, stagger_s: 0}
+blocks:
+  - name: "n{n}-{cc}-buf{buffer_bdp}"
+    grid:
+      cc: [reno, cubic, bbr]
+      n: [2, 4, 8, 16]
+      buffer_bdp: [1, 4]
+    flows:
+      - {cc: "{cc}", rtt_ms: 50, count: "{n}"}

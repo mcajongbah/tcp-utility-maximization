@@ -1,0 +1,7 @@
+# Analysis side (runs on the Mac or in the VM). The experiment side uses apt packages; see env/setup_vm.sh.
+numpy
+pandas
+scipy
+matplotlib
+pyyaml
+pytest

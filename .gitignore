@@ -1,0 +1,15 @@
+# Raw emulation output is large and reproducible from experiments/*.yaml
+results/raw/*
+!results/raw/.gitkeep
+results/pilot/raw/
+
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+
+guide/
+
+# The report (LaTeX sources, generated numbers and tables, PDFs) is submitted separately
+report/

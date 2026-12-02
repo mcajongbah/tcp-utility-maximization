@@ -1,0 +1,27 @@
+# E1: RTT fairness -> gamma (x ~ RTT^-gamma) per algorithm.
+#   two-flow block: flow A fixed at 10 ms, flow B swept 10..200 ms (clean log-log regression)
+#   four-flow block: 10/50/100/200 ms together (does the 2-flow law predict the 4-flow split?)
+# Buffer is in BDPs at the 100 ms reference RTT (1 BDP = 833 pkts @ 100 Mbps).
+# Flows start together (stagger 0): see e0_sanity.yaml for why.
+# 180 s runs, 60 s warm-up: in the pilot, deep-buffer CUBIC took ~40-100 s to converge.
+experiment: e1_rtt
+reps: 3
+defaults: {bw_mbps: 100, ref_rtt_ms: 100, duration_s: 180, warmup_s: 60, stagger_s: 0}
+blocks:
+  - name: "two-{cc}-rttB{rtt_b}-buf{buffer_bdp}"
+    grid:
+      cc: [reno, cubic, bbr]
+      rtt_b: [10, 20, 50, 100, 200]
+      buffer_bdp: [1, 4]
+    flows:
+      - {cc: "{cc}", rtt_ms: 10}
+      - {cc: "{cc}", rtt_ms: "{rtt_b}"}
+  - name: "four-{cc}-buf{buffer_bdp}"
+    grid:
+      cc: [reno, cubic, bbr]
+      buffer_bdp: [1, 4]
+    flows:
+      - {cc: "{cc}", rtt_ms: 10}
+      - {cc: "{cc}", rtt_ms: 50}
+      - {cc: "{cc}", rtt_ms: 100}
+      - {cc: "{cc}", rtt_ms: 200}

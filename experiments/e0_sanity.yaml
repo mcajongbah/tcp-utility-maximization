@@ -1,0 +1,24 @@
+# E0: does the testbed behave? Same timing as E1-E3 (120 s, 30 s warm-up, simultaneous
+# starts: with a 1 s stagger, deep-buffer CUBIC was still bleeding off flow 0's
+# first-mover advantage at 60 s), one repetition.
+#   single flows  -> each algorithm reaches >= 95% of C (also checks BBR is loaded, and that
+#                    a 200 ms x 100 Mbps BDP is not receive-window limited)
+#   four-cubic    -> equal RTTs give Jain ~ 1
+#   four-rtts     -> per-flow delays are configured right (ping check in meta.json)
+experiment: e0_sanity
+reps: 1
+defaults: {bw_mbps: 100, ref_rtt_ms: 100, buffer_bdp: 1, duration_s: 120, warmup_s: 30, stagger_s: 0}
+blocks:
+  - name: "single-{cc}-rtt{rtt}"
+    grid: {cc: [cubic, bbr], rtt: [20]}
+    flows: [{cc: "{cc}", rtt_ms: "{rtt}"}]
+  - name: "single-cubic-rtt200"
+    flows: [{cc: cubic, rtt_ms: 200}]
+  - name: "four-cubic-rtt20"
+    flows: [{cc: cubic, rtt_ms: 20, count: 4}]
+  - name: "four-cubic-rtts"
+    flows:
+      - {cc: cubic, rtt_ms: 10}
+      - {cc: cubic, rtt_ms: 50}
+      - {cc: cubic, rtt_ms: 100}
+      - {cc: cubic, rtt_ms: 200}
